@@ -122,8 +122,8 @@ def _check_user() -> Optional[Response]:
     """
     from flask import request, session, redirect, url_for
 
-    # Skip check for user setup and static files
-    if request.endpoint in ["main.set_user", "static"]:
+    # Skip check for user setup, health check, and static files
+    if request.endpoint in ["main.set_user", "main.health", "static"]:
         return None
 
     if not session.get("username"):
