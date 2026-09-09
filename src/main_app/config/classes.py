@@ -54,8 +54,6 @@ class OtherConfig:
 
     @classmethod
     def load(cls) -> OtherConfig:
-        # CSRF token lifetime (in seconds). Default 3600 (1 hour).
-        # Set to 0 or None to disable expiration (not recommended for production).
         csrf_time_limit = _env_int("WTF_CSRF_TIME_LIMIT", 3600)
         if not csrf_time_limit or csrf_time_limit <= 0:
             csrf_time_limit = 3600
@@ -91,7 +89,6 @@ class JobsConfig:
 
     @classmethod
     def load(cls) -> JobsConfig:
-        # Background job runner sizing.
         jobs_max_workers = max(1, _env_int("JOBS_MAX_WORKERS", 2))
         jobs_log_lines = max(10, _env_int("JOBS_LOG_LINES", 200))
 
@@ -125,18 +122,6 @@ class DbConfig:
 
     @classmethod
     def load(cls) -> DbConfig:
-        """
-        Construct a DbConfig populated from environment variables.
-
-        Reads TOOL_TOOLSDB_DBNAME and TOOL_TOOLSDB_HOST (defaulting to empty string) and TOOL_TOOLSDB_USER and TOOL_TOOLSDB_PASSWORD (defaulting to None) and returns a DbConfig with those values.
-
-        Returns:
-            DbConfig: Configuration with fields:
-                - db_name: from TOOL_TOOLSDB_DBNAME (default "").
-                - db_host: from TOOL_TOOLSDB_HOST (default "").
-                - db_user: from TOOL_TOOLSDB_USER (or None).
-                - db_password: from TOOL_TOOLSDB_PASSWORD (or None).
-        """
         return DbConfig(
             db_name=os.getenv("TOOL_TOOLSDB_DBNAME", ""),
             db_host=os.getenv("TOOL_TOOLSDB_HOST", ""),
@@ -151,9 +136,6 @@ class Paths:
     jobs_path: str
     public_jobs_path: str
 
-    # ------------------------------------------------------------------
-    # Factory helpers
-    # ------------------------------------------------------------------
     @classmethod
     def from_any(cls, data: dict[str, Any] | Paths) -> Paths:
         if isinstance(data, Paths):
@@ -167,14 +149,6 @@ class Paths:
 
     @classmethod
     def load(cls) -> Paths:
-        """
-        Compute the filesystem paths the application will use.
-
-        The paths are rooted at the MAIN_DIR environment variable if set, otherwise at the user's ~/data directory.
-
-        Returns:
-            Paths: A dataclass
-        """
         main_dir = os.getenv("MAIN_DIR", "~/data")
         main_dir = resolve_path(main_dir)
 
@@ -245,25 +219,15 @@ class OAuthConfig:
 
     @classmethod
     def load(cls) -> OAuthConfig:
-        """
-        Loads OAuth settings and validates them if enabled.
-
-        Raises:
-            RuntimeError: If OAUTH_ENCRYPTION_KEY is missing.
-        """
         mw_uri = os.getenv("OAUTH_MWURI", "")
         consumer_key = os.getenv("OAUTH_CONSUMER_KEY", "")
         consumer_secret = os.getenv("OAUTH_CONSUMER_SECRET", "")
         encryption_key = os.getenv("OAUTH_ENCRYPTION_KEY", "")
 
-        # Validate mandatory fields for OAuth
         if not all([mw_uri, consumer_key, consumer_secret]):
             raise RuntimeError(
                 "MediaWiki OAuth configuration is incomplete. Set OAUTH_MWURI, OAUTH_CONSUMER_KEY, and OAUTH_CONSUMER_SECRET."
             )
-
-        if not encryption_key:
-            raise RuntimeError("OAUTH_ENCRYPTION_KEY environment variable is required")
 
         return OAuthConfig(
             mw_uri=mw_uri,
@@ -279,7 +243,6 @@ class CorsConfig:
 
     @classmethod
     def load(cls) -> CorsConfig:
-        # Load CORS configuration
         cors_domains_str = os.getenv("CORS_ALLOWED_DOMAINS", "medwiki.toolforge.org,mdwikicx.toolforge.org")
         cors_domains = [d.strip() for d in cors_domains_str.split(",") if d.strip()]
 
@@ -294,26 +257,17 @@ class SecurityConfig:
 
     secret_key: str
     salt: str
-    max_content_length: int  # Maximum request size in bytes
-    max_form_memory_size: int  # Maximum form data in memory in bytes
-    max_form_parts: int  # Maximum number of form fields
-    secret_key_fallbacks: tuple[str, ...]  # Fallback secret keys for rotation
+    max_content_length: int
+    max_form_memory_size: int
+    max_form_parts: int
+    secret_key_fallbacks: tuple[str, ...]
 
     @classmethod
     def load(cls) -> SecurityConfig:
-        """
-        Load security configuration (Flask 3.1+ features)
-        """
-        # MAX_CONTENT_LENGTH: Maximum request size (default 100MB)
         max_content_length = _env_int("MAX_CONTENT_LENGTH", 100 * 1024 * 1024)
-
-        # MAX_FORM_MEMORY_SIZE: Maximum form data in memory (default 16MB)
         max_form_memory_size = _env_int("MAX_FORM_MEMORY_SIZE", 16 * 1024 * 1024)
-
-        # MAX_FORM_PARTS: Maximum number of form fields (default 1000)
         max_form_parts = _env_int("MAX_FORM_PARTS", 1000)
 
-        # SECRET_KEY_FALLBACKS: Comma-separated list of fallback secret keys for rotation
         secret_key_fallbacks_str = os.getenv("SECRET_KEY_FALLBACKS", "")
         secret_key_fallbacks = tuple(key.strip() for key in secret_key_fallbacks_str.split(",") if key.strip())
 
@@ -339,7 +293,6 @@ class SecurityConfig:
 class Settings:
     """Main settings container."""
 
-    # Nested configurations
     database_data: DbConfig
     paths: Paths
     cookie: CookieConfig
@@ -348,22 +301,9 @@ class Settings:
     security: SecurityConfig
     other: OtherConfig
     jobs: JobsConfig
-    # cors: CorsConfig
 
     @classmethod
     def load(cls) -> Settings:
-        """
-        Initialize and return a cached Settings object.
-        Main entry point for application configuration.
-
-        Returns:
-            Settings: The populated application settings.
-
-        Raises:
-            RuntimeError: If FLASK_SECRET_KEY is not set.
-            RuntimeError: If OAUTH_ENCRYPTION_KEY is missing.
-            RuntimeError: If the OAuth configuration (OAUTH_MWURI, OAUTH_CONSUMER_KEY, OAUTH_CONSUMER_SECRET) is incomplete.
-        """
         return Settings(
             security=SecurityConfig.load(),
             paths=Paths.load(),
@@ -372,7 +312,6 @@ class Settings:
             oauth=OAuthConfig.load(),
             sessions=SessionConfig.load(),
             other=OtherConfig.load(),
-            # cors=CorsConfig.load(),
             jobs=JobsConfig.load(),
         )
 

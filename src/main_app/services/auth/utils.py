@@ -11,9 +11,9 @@ from typing import Any, TypeVar
 from flask import g, request, session
 
 from ...config import app_settings
+from ...database.services import UsersService
 from ..core.cookies import extract_user_id
 from .current_user import CurrentUser
-from .token_manager import TokenManager
 
 FuncType = TypeVar("FuncType", bound=Callable[..., Any])
 
@@ -57,13 +57,24 @@ def _build_current_user(user_id: int | None) -> None | CurrentUser:
         return None
 
     try:
-        tm = TokenManager()
-        record: CurrentUser | None = tm.get_authenticated_user(user_id)
+        users_service = UsersService()
+        user = users_service.get_user_by_id(user_id)
 
-        if record and session.get("username") != record.username:
-            session["username"] = record.username
+        if user:
+            if session.get("username") != user.username:
+                session["username"] = user.username
+            return CurrentUser(
+                user_id=user.user_id,
+                username=user.username,
+            )
 
-        return record
+        username = session.get("username")
+        if username:
+            return CurrentUser(
+                user_id=user_id,
+                username=username,
+            )
+        return None
     except Exception as e:
         logger.debug("Failed to load user from DB: %s", e)
         username = session.get("username")
@@ -71,8 +82,6 @@ def _build_current_user(user_id: int | None) -> None | CurrentUser:
             return CurrentUser(
                 user_id=user_id,
                 username=username,
-                access_token=b"",
-                access_secret=b"",
             )
         return None
 

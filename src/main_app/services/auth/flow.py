@@ -1,9 +1,5 @@
 """
 AuthFlowService — orchestrates login, OAuth callback, and logout.
-
-Keeps HTTP concerns (flash, redirect construction, rate limits) in the
-route layer. This service owns session state, OAuth handshake steps,
-token persistence, and cookie signing.
 """
 
 from __future__ import annotations
@@ -28,7 +24,7 @@ from ..core.cookies import (
 )
 from .auth_exceptions import OAuthCallbackError, OAuthIdentityError
 from .auth_service import OAuthService
-from .token_manager import TokenManager
+from .current_user import CurrentUser
 
 logger = logging.getLogger(__name__)
 
@@ -76,12 +72,7 @@ class AuthFlowService:
             oauth_mwuri=app_settings.oauth.mw_uri,
             user_agent=app_settings.other.user_agent,
         )
-        self.token_manager = TokenManager()
         self.user_svc = UsersService()
-
-    # ------------------------------------------------------------------
-    # Login
-    # ------------------------------------------------------------------
 
     def build_callback_url(self, signed_state: str) -> str:
         return url_for(
@@ -90,13 +81,8 @@ class AuthFlowService:
             state=signed_state,
         )
 
-    def start_login(
-        self,
-    ) -> LoginStartResult:
-        """
-        Begin OAuth flow.
-        Stores request token + secret and state nonce in the session.
-        """
+    def start_login(self) -> LoginStartResult:
+        """Begin OAuth flow."""
         state_nonce = secrets.token_urlsafe(32)
         session[oauth_state_nonce] = state_nonce
 
@@ -114,19 +100,12 @@ class AuthFlowService:
                 flash_category="danger",
             )
 
-        # ------------------
-        # Store request token in session for the callback step
         session[request_token_key] = request_token
         session[request_secret_key] = request_secret
 
         logger.debug("OAuth request token stored in session")
-        logger.info("OAuth login started successfully, redirecting to MediaWiki")
 
         return LoginStartResult(success=True, redirect_url=auth_url)
-
-    # ------------------------------------------------------------------
-    # Callback
-    # ------------------------------------------------------------------
 
     def complete_callback(
         self,
@@ -134,15 +113,12 @@ class AuthFlowService:
         post_login_redirect: str,
     ) -> CallbackResult:
         """
-        Validate state, exchange verifier for access token, identify user,
-        persist credentials, set session + cookie.
+        Validate state, exchange verifier for access token, identify user, set session + cookie.
         """
-        # 1. State verification
         state_error = self._verify_oauth_state(request_args.get(app_settings.sessions.request_token_key))
         if state_error:
             return state_error
 
-        # 2. Request token + verifier
         oauth_verifier = request_args.get("oauth_verifier")
         request_token = session.pop(request_token_key, None)
         request_secret = session.pop(request_secret_key, None)
@@ -155,7 +131,6 @@ class AuthFlowService:
                 flash_category="danger",
             )
 
-        # 3. Exchange for access token
         query_string = urlencode(request_args)
         try:
             token_data: AccessToken = self.oauth_service.fetch_access_token(
@@ -178,7 +153,6 @@ class AuthFlowService:
                 flash_category="danger",
             )
 
-        # 4. Identify user
         try:
             identity = self.oauth_service.identify(token_data)
         except OAuthIdentityError:
@@ -205,7 +179,6 @@ class AuthFlowService:
                 flash_category="danger",
             )
 
-        # 5. Resolve / create user record
         try:
             user_id = self._resolve_user_id(username)
         except Exception as exc:
@@ -216,38 +189,13 @@ class AuthFlowService:
                 flash_category="danger",
             )
 
-        # 6. Persist encrypted token
-        saved_token = self.token_manager.save_token(
-            user_id=user_id,
-            access_token=token_data.key,
-            access_secret=token_data.secret,
-        )
-        if saved_token is None:
-            logger.error("OAuth callback failed while saving user credentials")
-            return CallbackResult(
-                success=False,
-                error_message="Failed to process user credentials",
-                flash_category="danger",
-            )
-
-        user_record = self.token_manager.get_authenticated_user(user_id)
-        if not user_record:
-            logger.error("OAuth callback failed while saving user credentials")
-            return CallbackResult(
-                success=False,
-                error_message="Failed to process user credentials",
-                flash_category="danger",
-            )
-
-        # 7. Session + response cookies
         session["uid"] = user_id
         session["username"] = username
 
-        # Set response and cookies
         response = make_response(redirect(post_login_redirect))
         self._set_auth_cookie(user_id, response)
 
-        g._current_user = user_record
+        g._current_user = CurrentUser(user_id=user_id, username=username)
 
         return CallbackResult(success=True, response=response)
 
@@ -272,7 +220,6 @@ class AuthFlowService:
         return None
 
     def _resolve_user_id(self, username: str) -> int:
-        """Return the user_id for ``username``, creating a UserRecord if needed."""
         record = self.user_svc.ensure_exists(username)
         return record.user_id
 
@@ -288,45 +235,18 @@ class AuthFlowService:
             path="/",
         )
 
-    # ------------------------------------------------------------------
-    # Logout
-    # ------------------------------------------------------------------
-
     def logout(
         self,
         session_uid: int | None,
         cookie_value: str | None,
         index_url: str,
     ) -> LogoutResult:
-        """Clear session, delete stored token, clear auth cookie."""
-        user_id = session_uid
-
+        """Clear session and auth cookie."""
         session.pop("uid", None)
         session.pop(request_token_key, None)
         session.pop(request_secret_key, None)
         session.pop(oauth_state_nonce, None)
         session.pop("username", None)
-
-        logger.info("Logout requested, user_id: %s", user_id)
-
-        # extract user_id from signed cookie if needed
-        if user_id is None and cookie_value:
-            user_id = extract_user_id(cookie_value)
-            logger.debug("Extracted user_id from cookie: %s", user_id)
-
-        message = "Session cleared."
-        flash_category = "info"
-
-        # delete user token if possible
-        if isinstance(user_id, int):
-            try:
-                self.token_manager.delete_token(user_id)
-                message = "You have been logged out successfully."
-                logger.info("User token deleted for user_id: %s", user_id)
-            except Exception:
-                logger.exception("Failed to delete user token during logout")
-                message = "Error while clearing OAuth credentials."
-                flash_category = "danger"
 
         response = make_response(redirect(index_url))
         response.delete_cookie(app_settings.cookie.name, path="/")
@@ -334,8 +254,8 @@ class AuthFlowService:
 
         return LogoutResult(
             response=response,
-            message=message,
-            flash_category=flash_category,
+            message="You have been logged out successfully.",
+            flash_category="info",
         )
 
 
