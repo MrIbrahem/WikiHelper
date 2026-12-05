@@ -210,11 +210,18 @@ class TestRefsRoundTrip:
         """Test that all refs with content are extracted from complex WikiText."""
         modified, refs = extract_refs_from_text(complex_wikitext_with_refs)
 
-        # The text has 5 refs: 3 unnamed, 2 named (1 of them self-closing).
-        # The self-closing one is already short, so 4 refs are extracted.
-        assert len(refs) == 4
-        assert sum(key.startswith("auto") for key in refs) == 3
+        # The text has 5 refs: 2 unnamed, 2 named with content, and 1 self-closing
+        # ("tramway"). The self-closing one is already short, so it is not extracted.
+        assert list(refs.keys()) == ["auto1", "levels", "auto2", "tour"]
         assert not any(value.rstrip().endswith("/>") for value in refs.values())
+
+        # Every extracted ref is replaced by a short tag in the edited text.
+        for key in refs:
+            assert f'<ref name="{key}" />' in modified
+
+        # The existing self-closing ref is left exactly as it was.
+        assert '<ref name="tramway" />' in modified
+        assert "tramway" not in refs
 
     def test_wikilinks_preserved_without_refs(self, complex_wikitext_with_wikilinks):
         """Test that wikilinks (including Arabic) are preserved when no refs exist."""
