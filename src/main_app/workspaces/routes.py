@@ -7,7 +7,7 @@ Routes for workspace management.
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 from flask import (
     Response,
@@ -22,8 +22,9 @@ from flask import (
 )
 from werkzeug.wrappers import Response as WerkzeugResponse
 
-from main_app.workspaces import bp
 from extensions import limiter
+from main_app.workspaces import bp
+
 from ..wikiops.storage import (
     create_workspace,
     get_workspace_file,
@@ -73,7 +74,7 @@ def _validate_username(username: str) -> bool:
     return True
 
 
-def _get_user_root() -> Optional[Path]:
+def _get_user_root() -> Path | None:
     """Get the root directory for the current user."""
     username = session.get("username")
     if not username:
@@ -260,7 +261,7 @@ def browse_workspace(slug: str) -> str:
     if workspace_path is None or not workspace_path.exists():
         abort(404)
 
-    files: List[Dict[str, Any]] = []
+    files: list[dict[str, Any]] = []
     for filename in ["original.wiki", "refs.json", "editable.wiki", "restored.wiki", "meta.json"]:
         file_path = workspace_path / filename
         if file_path.exists():

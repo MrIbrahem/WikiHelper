@@ -203,7 +203,7 @@ editable_text, refs_map = extract_refs_from_text(original_text)
 # refs_map: {'ref1': '<ref>World</ref>', 'ref2': '<ref name="foo">Bar</ref>'}
 
 # Restoration
-modified_text = 'Hello[ref1] and [ref2]! Added more content.'
+modified_text = "Hello[ref1] and [ref2]! Added more content."
 restored_text = restore_refs_in_text(modified_text, refs_map)
 # restored_text: 'Hello<ref>World</ref> and <ref name="foo">Bar</ref>! Added more content.'
 ```

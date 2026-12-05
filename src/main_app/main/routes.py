@@ -7,7 +7,6 @@ Routes for user management and dashboard.
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Optional
 
 from flask import (
     Response,
@@ -20,9 +19,9 @@ from flask import (
 )
 from werkzeug.wrappers import Response as WerkzeugResponse
 
-from main_app.main import bp
-from src.main_app.wikiops.storage import list_workspaces
-from src.main_app.wikiops.utils import slugify_title
+from . import bp
+from ..wikiops.storage import list_workspaces
+from ..wikiops.utils import slugify_title
 
 # Type alias for route return values
 RouteResponse = str | Response | WerkzeugResponse
@@ -81,7 +80,7 @@ def _validate_username(username: str) -> bool:
     return True
 
 
-def _get_user_root() -> Optional[Path]:
+def _get_user_root() -> Path | None:
     """
     Get the root directory for the current user based on session.
     """

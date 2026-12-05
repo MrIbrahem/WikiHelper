@@ -19,8 +19,8 @@ Environment Variables:
     WIKI_WORK_ROOT: Root directory for workspace storage
 """
 
-from main_app import create_app
 from config import Config
+from main_app import create_app
 
 # Create the application instance
 # The factory pattern allows us to create app instances with different configs

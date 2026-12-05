@@ -17,9 +17,9 @@ Usage:
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any
 
 
 @dataclass
@@ -49,7 +49,7 @@ class WorkspaceMeta:
         ...     created_at="2024-01-15T10:30:00Z",
         ...     updated_at="2024-01-15T10:30:00Z",
         ...     refs_count=5,
-        ...     status="processing"
+        ...     status="processing",
         ... )
         >>> meta.refs_count
         5
@@ -63,7 +63,7 @@ class WorkspaceMeta:
     status: str = "processing"
 
     @classmethod
-    def from_dict(cls, data: Dict[str, Any]) -> WorkspaceMeta:
+    def from_dict(cls, data: dict[str, Any]) -> WorkspaceMeta:
         """
         Create a WorkspaceMeta instance from a dictionary.
 
@@ -91,10 +91,10 @@ class WorkspaceMeta:
             created_at=data.get("created_at", ""),
             updated_at=data.get("updated_at", ""),
             refs_count=data.get("refs_count", 0),
-            status=data.get("status", "processing")
+            status=data.get("status", "processing"),
         )
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         """
         Convert the WorkspaceMeta instance to a dictionary.
 
@@ -115,7 +115,7 @@ class WorkspaceMeta:
             "created_at": self.created_at,
             "updated_at": self.updated_at,
             "refs_count": self.refs_count,
-            "status": self.status
+            "status": self.status,
         }
 
 
@@ -150,7 +150,7 @@ class Workspace:
 
     slug: str
     path: Path
-    meta: Optional[WorkspaceMeta] = None
+    meta: WorkspaceMeta | None = None
 
     @property
     def original_path(self) -> Path:

@@ -51,38 +51,25 @@ Define reusable fixtures for sample WikiText inputs.
 ```python
 import pytest
 
+
 @pytest.fixture
 def simple_wikitext():
-    return (
-        "Text before."
-        "<ref>Reference one</ref>"
-        "Text after."
-    )
+    return "Text before.<ref>Reference one</ref>Text after."
+
 
 @pytest.fixture
 def multiline_ref_wikitext():
-    return (
-        "Intro.\n"
-        "<ref>\n"
-        "Line one\n"
-        "Line two\n"
-        "</ref>\n"
-        "End."
-    )
+    return "Intro.\n<ref>\nLine one\nLine two\n</ref>\nEnd."
+
 
 @pytest.fixture
 def self_closing_ref_wikitext():
-    return (
-        "Text <ref name=\"nyt-1910-03-31\" /> end."
-    )
+    return 'Text <ref name="nyt-1910-03-31" /> end.'
+
 
 @pytest.fixture
 def mixed_refs_wikitext():
-    return (
-        "A<ref>First</ref>"
-        "B<ref name=\"x\" />"
-        "C<ref>Third</ref>"
-    )
+    return 'A<ref>First</ref>B<ref name="x" />C<ref>Third</ref>'
 ```
 
 ---

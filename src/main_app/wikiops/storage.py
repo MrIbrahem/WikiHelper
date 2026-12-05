@@ -28,12 +28,11 @@ from __future__ import annotations
 import json
 import os
 import tempfile
-from datetime import datetime, timezone
+from datetime import datetime, UTC
 from pathlib import Path
-from typing import Dict, Final, List, Optional, Tuple
+from typing import Final
 
 from .utils import fix_some_issues, slugify_title
-
 
 # Windows reserved filenames that cannot be used as directory names.
 # These would cause issues on Windows systems if allowed.
@@ -73,10 +72,10 @@ ALLOWED_WORKSPACE_FILES: Final[set[str]] = {
 }
 
 # Type aliases for clarity
-WorkspaceInfo = Dict[str, object]
+WorkspaceInfo = dict[str, object]
 
 
-def safe_workspace_path(root: Path, slug: str) -> Optional[Path]:
+def safe_workspace_path(root: Path, slug: str) -> Path | None:
     """
     Validate and return a safe workspace path within the root directory.
 
@@ -143,9 +142,7 @@ def safe_workspace_path(root: Path, slug: str) -> Optional[Path]:
         return None
 
 
-def atomic_write(
-    path: Path, content: str, encoding: str = "utf-8", *, apply_fixes: bool = True
-) -> None:
+def atomic_write(path: Path, content: str, encoding: str = "utf-8", *, apply_fixes: bool = True) -> None:
     """
     Write content to a file atomically using a temporary file.
 
@@ -229,7 +226,7 @@ def read_text(path: Path, encoding: str = "utf-8") -> str:
     return path.read_text(encoding=encoding)
 
 
-def read_json(path: Path) -> Dict[str, object]:
+def read_json(path: Path) -> dict[str, object]:
     """
     Read and parse JSON content from a file.
 
@@ -248,7 +245,7 @@ def read_json(path: Path) -> Dict[str, object]:
     return json.loads(content)
 
 
-def write_json(path: Path, data: Dict[str, object]) -> None:
+def write_json(path: Path, data: dict[str, object]) -> None:
     """
     Write dictionary data to a file as formatted JSON.
 
@@ -270,7 +267,7 @@ def write_json(path: Path, data: Dict[str, object]) -> None:
     atomic_write(path, content, apply_fixes=False)
 
 
-def list_workspaces(root: Path) -> List[WorkspaceInfo]:
+def list_workspaces(root: Path) -> list[WorkspaceInfo]:
     """
     List all workspaces in the root directory, sorted by last modification time.
 
@@ -299,7 +296,7 @@ def list_workspaces(root: Path) -> List[WorkspaceInfo]:
         Directories without valid meta.json files are silently skipped.
         This provides graceful handling of partially created or corrupted workspaces.
     """
-    workspaces: List[WorkspaceInfo] = []
+    workspaces: list[WorkspaceInfo] = []
 
     if not root.exists():
         return workspaces
@@ -339,7 +336,7 @@ def list_workspaces(root: Path) -> List[WorkspaceInfo]:
     return workspaces
 
 
-def create_workspace(root: Path, title: str, wikitext: str) -> Tuple[str, Path, bool]:
+def create_workspace(root: Path, title: str, wikitext: str) -> tuple[str, Path, bool]:
     """
     Create a new workspace or return the existing one if it already exists.
 
@@ -426,8 +423,8 @@ def create_workspace(root: Path, title: str, wikitext: str) -> Tuple[str, Path, 
 
         # Create metadata with ISO 8601 timestamps.
         # Using UTC (Z suffix) ensures consistent timezone handling.
-        now = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
-        meta: Dict[str, object] = {
+        now = datetime.now(UTC).isoformat().replace("+00:00", "Z")
+        meta: dict[str, object] = {
             "title_original": title,
             "slug": slug,
             "created_at": now,
@@ -441,9 +438,7 @@ def create_workspace(root: Path, title: str, wikitext: str) -> Tuple[str, Path, 
     return slug, workspace_path, is_new
 
 
-def update_workspace(
-    workspace_path: Path, editable_content: str, status: Optional[str] = None
-) -> str:
+def update_workspace(workspace_path: Path, editable_content: str, status: str | None = None) -> str:
     """
     Update a workspace's editable content and regenerate the restored WikiText.
 
@@ -476,7 +471,7 @@ def update_workspace(
 
     # Load the immutable reference map.
     refs_path = workspace_path / "refs.json"
-    refs_map: Dict[str, str] = read_json(refs_path)  # type: ignore[assignment]
+    refs_map: dict[str, str] = read_json(refs_path)  # type: ignore[assignment]
 
     # Apply fixes first so editable.wiki and restored.wiki are consistent.
     fixed_editable_content = fix_some_issues(editable_content)
@@ -496,9 +491,7 @@ def update_workspace(
     meta_path = workspace_path / "meta.json"
     if meta_path.exists():
         meta = read_json(meta_path)
-        meta["updated_at"] = (
-            datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
-        )
+        meta["updated_at"] = datetime.now(UTC).isoformat().replace("+00:00", "Z")
         if status:
             meta["status"] = status
         write_json(meta_path, meta)
@@ -506,7 +499,7 @@ def update_workspace(
     return restored_content
 
 
-def get_workspace_file(workspace_path: Path, filename: str) -> Optional[str]:
+def get_workspace_file(workspace_path: Path, filename: str) -> str | None:
     """
     Retrieve the content of a specific file from a workspace.
 

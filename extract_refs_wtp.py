@@ -4,14 +4,11 @@
 
 from __future__ import annotations
 
-import json
-from pathlib import Path
-from typing import Dict, List, Tuple
 
 import wikitextparser as wtp
 
 
-def extract_refs_from_text(text: str) -> Tuple[str, Dict[str, str]]:
+def extract_refs_from_text(text: str) -> tuple[str, dict[str, str]]:
     """
     Returns:
       - modified_text: text with <ref ...>...</ref> and <ref .../> replaced by [refN]
@@ -25,8 +22,8 @@ def extract_refs_from_text(text: str) -> Tuple[str, Dict[str, str]]:
     # Sort by position to keep stable numbering
     tags.sort(key=lambda t: t.span[0])
 
-    refs_map: Dict[str, str] = {}
-    replacements: List[Tuple[int, int, str]] = []
+    refs_map: dict[str, str] = {}
+    replacements: list[tuple[int, int, str]] = []
 
     for i, tag in enumerate(tags, start=1):
         key = f"ref{i}"

@@ -16,7 +16,7 @@ Thread Safety:
 
 Example:
     >>> from wikiops.refs import extract_refs_from_text, restore_refs_in_text
-    >>> text = 'Hello<ref>World</ref>'
+    >>> text = "Hello<ref>World</ref>"
     >>> editable, refs = extract_refs_from_text(text)
     >>> editable
     'Hello[ref1]'
@@ -27,20 +27,19 @@ Example:
 from __future__ import annotations
 
 import re
-from typing import Dict, Final, List, Tuple
+from typing import Final
 
 import wikitextparser as wtp
-
 
 # Compiled regex pattern for matching [refN] placeholders during restoration.
 # Uses word boundary-like matching via digit requirement to avoid partial matches.
 PLACEHOLDER_PATTERN: Final[re.Pattern[str]] = re.compile(r"\[(ref\d+)\]")
 
 # Type alias for the reference map structure
-RefsMap = Dict[str, str]
+RefsMap = dict[str, str]
 
 
-def extract_refs_from_text(text: str) -> Tuple[str, RefsMap]:
+def extract_refs_from_text(text: str) -> tuple[str, RefsMap]:
     """
     Extract all <ref> tags from WikiText and replace them with numbered placeholders.
 
@@ -95,7 +94,7 @@ def extract_refs_from_text(text: str) -> Tuple[str, RefsMap]:
     refs_map: RefsMap = {}
     # List of (start, end, placeholder) tuples for batch replacement.
     # Stored as list to apply in reverse order later.
-    replacements: List[Tuple[int, int, str]] = []
+    replacements: list[tuple[int, int, str]] = []
 
     for i, tag in enumerate(tags, start=1):
         key = f"ref{i}"
@@ -141,13 +140,13 @@ def restore_refs_in_text(text: str, refs_map: RefsMap) -> str:
         unchanged.
 
     Example:
-        >>> text = 'Hello[ref1] and [ref2]!'
-        >>> refs = {'ref1': '<ref>World</ref>', 'ref2': '<ref name="x">X</ref>'}
+        >>> text = "Hello[ref1] and [ref2]!"
+        >>> refs = {"ref1": "<ref>World</ref>", "ref2": '<ref name="x">X</ref>'}
         >>> restore_refs_in_text(text, refs)
         'Hello<ref>World</ref> and <ref name="x">X</ref>!'
 
         >>> # Missing keys are preserved
-        >>> restore_refs_in_text('[ref99]', {'ref1': '<ref>X</ref>'})
+        >>> restore_refs_in_text("[ref99]", {"ref1": "<ref>X</ref>"})
         '[ref99]'
     """
 

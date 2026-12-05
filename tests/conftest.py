@@ -7,8 +7,8 @@ the application factory pattern.
 
 from __future__ import annotations
 
-import sys
 import os
+import sys
 import tempfile
 from pathlib import Path
 
@@ -19,8 +19,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 # set FLASK_SECRET_KEY
 os.environ["FLASK_SECRET_KEY"] = "test_secret_key"
 
-from src.main_app import create_app
 from src.config import TestingConfig
+from src.main_app import create_app
 
 
 @pytest.fixture
@@ -35,9 +35,7 @@ def app():
     """
     # Create a temporary directory for workspace storage
     with tempfile.TemporaryDirectory() as tmp_dir:
-        test_config = type(
-            "TestConfig", (TestingConfig,), {"WIKI_WORK_ROOT": Path(tmp_dir)}
-        )
+        test_config = type("TestConfig", (TestingConfig,), {"WIKI_WORK_ROOT": Path(tmp_dir)})
         app = create_app(test_config)
 
         with app.app_context():
@@ -71,12 +69,12 @@ def auth_client(client):
 # Data fixtures for wikiops testing
 @pytest.fixture
 def simple_wikitext():
-    return "Text before." "<ref>Reference one</ref>" "Text after."
+    return "Text before.<ref>Reference one</ref>Text after."
 
 
 @pytest.fixture
 def multiline_ref_wikitext():
-    return "Intro.\n" "<ref>\n" "Line one\n" "Line two\n" "</ref>\n" "End."
+    return "Intro.\n<ref>\nLine one\nLine two\n</ref>\nEnd."
 
 
 @pytest.fixture
@@ -86,7 +84,7 @@ def self_closing_ref_wikitext():
 
 @pytest.fixture
 def mixed_refs_wikitext():
-    return "A<ref>First</ref>" 'B<ref name="x" />' "C<ref>Third</ref>"
+    return 'A<ref>First</ref>B<ref name="x" />C<ref>Third</ref>'
 
 
 @pytest.fixture

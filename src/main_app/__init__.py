@@ -26,17 +26,17 @@ import logging
 import os
 import sys
 from logging.handlers import RotatingFileHandler
-from werkzeug.exceptions import RequestEntityTooLarge
 from pathlib import Path
 from typing import Optional
 
 from flask import Flask, Response
+from werkzeug.exceptions import RequestEntityTooLarge
 
-from config import Config, DevelopmentConfig, TestingConfig, ProductionConfig
+from config import Config, DevelopmentConfig, ProductionConfig, TestingConfig
 from extensions import csrf, limiter
 
 
-def create_app(config_class: Optional[type] = None) -> Flask:
+def create_app(config_class: type | None = None) -> Flask:
     """
     Application factory function.
 
@@ -52,10 +52,10 @@ def create_app(config_class: Optional[type] = None) -> Flask:
 
     Example:
         >>> app = create_app()
-        >>> app.config['DEBUG']
+        >>> app.config["DEBUG"]
         False
         >>> app = create_app(TestingConfig)
-        >>> app.config['TESTING']
+        >>> app.config["TESTING"]
         True
     """
     # Determine config class if not provided
@@ -68,11 +68,7 @@ def create_app(config_class: Optional[type] = None) -> Flask:
     # Use absolute paths for template and static folders
     # __file__ is in main_app/, so parent is src/
     src_dir = Path(__file__).parent.parent
-    app = Flask(
-        __name__,
-        template_folder=str(src_dir / "templates"),
-        static_folder=str(src_dir / "static")
-    )
+    app = Flask(__name__, template_folder=str(src_dir / "templates"), static_folder=str(src_dir / "static"))
     app.config.from_object(config_class)
 
     # Initialize extensions
@@ -92,6 +88,7 @@ def create_app(config_class: Optional[type] = None) -> Flask:
 
     # Register error handlers
     from werkzeug.exceptions import RequestEntityTooLarge
+
     app.register_error_handler(RequestEntityTooLarge, _handle_large_request)
 
     # Register request handlers
@@ -108,19 +105,17 @@ def create_app(config_class: Optional[type] = None) -> Flask:
 def _handle_large_request(e: RequestEntityTooLarge) -> tuple[Response, int]:
     """Handle requests that exceed MAX_CONTENT_LENGTH."""
     from flask import jsonify
-    return jsonify({
-        "error": "Request too large",
-        "message": "Uploaded data exceeds the allowed size limit"
-    }), 413
+
+    return jsonify({"error": "Request too large", "message": "Uploaded data exceeds the allowed size limit"}), 413
 
 
-def _check_user() -> Optional[Response]:
+def _check_user() -> Response | None:
     """
     Redirect to set_user if username session is missing.
 
     This hook runs before every request except set_user and static files.
     """
-    from flask import request, session, redirect, url_for
+    from flask import redirect, request, session, url_for
 
     # Skip check for user setup and static files
     if request.endpoint in ["main.set_user", "static"]:
@@ -143,6 +138,7 @@ def _add_security_headers(response: Response) -> Response:
 
     # Only add HSTS in production with HTTPS
     from flask import current_app
+
     if current_app.config.get("SESSION_COOKIE_SECURE"):
         response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
 
@@ -154,14 +150,8 @@ def _configure_logging(app: Flask) -> None:
     if not os.path.exists("logs"):
         os.mkdir("logs")
 
-    file_handler = RotatingFileHandler(
-        "logs/wikihelper.log",
-        maxBytes=10240,  # 10KB per file
-        backupCount=10
-    )
-    file_handler.setFormatter(logging.Formatter(
-        "%(asctime)s %(levelname)s: %(message)s [in %(pathname)s:%(lineno)d]"
-    ))
+    file_handler = RotatingFileHandler("logs/wikihelper.log", maxBytes=10240, backupCount=10)  # 10KB per file
+    file_handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s: %(message)s [in %(pathname)s:%(lineno)d]"))
     file_handler.setLevel(logging.INFO)
 
     app.logger.addHandler(file_handler)

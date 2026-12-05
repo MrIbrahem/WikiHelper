@@ -75,9 +75,7 @@ class Config:
     _secret_key = os.environ.get("FLASK_SECRET_KEY")
     if not _secret_key:
         warnings.warn(
-            "FLASK_SECRET_KEY not set. Using default key which is insecure for production!",
-            UserWarning,
-            stacklevel=2
+            "FLASK_SECRET_KEY not set. Using default key which is insecure for production!", UserWarning, stacklevel=2
         )
         _secret_key = "change-me-in-production"
     SECRET_KEY: Final[str] = _secret_key
@@ -132,12 +130,14 @@ class Config:
 
 class DevelopmentConfig(Config):
     """Development configuration with debug enabled."""
+
     DEBUG: Final[bool] = True
     SESSION_COOKIE_SECURE: Final[bool] = False  # Allow HTTP for local dev
 
 
 class TestingConfig(Config):
     """Testing configuration with CSRF disabled for form testing."""
+
     TESTING: Final[bool] = True
     DEBUG: Final[bool] = True
     WTF_CSRF_ENABLED: Final[bool] = False
@@ -149,6 +149,7 @@ class TestingConfig(Config):
 
 class ProductionConfig(Config):
     """Production configuration with security enforced."""
+
     DEBUG: Final[bool] = False
     SESSION_COOKIE_SECURE: Final[bool] = True  # Requires HTTPS
 
@@ -160,8 +161,4 @@ class ProductionConfig(Config):
 # Log configuration at startup for debugging purposes.
 # This helps diagnose configuration issues without exposing sensitive values.
 if Config.DEBUG:
-    warnings.warn(
-        f"Flask DEBUG mode enabled. WIKI_WORK_ROOT={Config.WIKI_WORK_ROOT}",
-        UserWarning,
-        stacklevel=2
-    )
+    warnings.warn(f"Flask DEBUG mode enabled. WIKI_WORK_ROOT={Config.WIKI_WORK_ROOT}", UserWarning, stacklevel=2)

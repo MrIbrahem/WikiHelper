@@ -1,7 +1,3 @@
+from . import config, main_app
 
-from . import main_app, config
-
-__all__ = [
-    "main_app",
-    "config"
-]
+__all__ = ["main_app", "config"]

@@ -18,7 +18,6 @@ import re
 import unicodedata
 from typing import Final
 
-
 # Regex pattern to match non-alphanumeric characters (except underscore).
 # Used for replacing unsafe characters with hyphens in slugs.
 NON_ALPHANUMERIC_PATTERN: Final[re.Pattern[str]] = re.compile(r"[^a-z0-9_]+")
@@ -53,9 +52,9 @@ def fix_space_before_section(content: str) -> str:
     # The replacement removes the leading whitespace while preserving the header.
     content = re.sub(
         r"^( +)(=+[^=]+=+)",
-        r"\g<2>",  # Keep only the header, discard leading whitespace
+        r"\g<2>",
         content,
-        flags=re.MULTILINE
+        flags=re.MULTILINE,  # Keep only the header, discard leading whitespace
     )
 
     return content
@@ -95,9 +94,9 @@ def fix_sections_space(content: str) -> str:
     # The pattern captures: (opening =)(text)(closing =)
     content = re.sub(
         r"^(=+)([^\s=].*?[^\s=])(\1)$",
-        r"\1 \2 \3",  # Add space around the text
+        r"\1 \2 \3",
         content,
-        flags=re.MULTILINE
+        flags=re.MULTILINE,  # Add space around the text
     )
     return content
 

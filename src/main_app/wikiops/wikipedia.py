@@ -21,10 +21,9 @@ Rate Limiting:
 
 from __future__ import annotations
 
-from typing import Final, List, Optional, Tuple
+from typing import Final
 
 import requests
-
 
 # Wikipedia API endpoint URL for English Wikipedia.
 # Can be modified for testing or to use other language editions.
@@ -32,24 +31,17 @@ WIKIPEDIA_API_URL: Final[str] = "https://en.wikipedia.org/w/api.php"
 
 # User-Agent header for Wikipedia API requests.
 # Following Wikimedia's User-Agent policy with tool name, version, URL, and purpose.
-USER_AGENT: Final[str] = (
-    "WikiHelper/1.0 "
-    "(https://github.com/MrIbrahem/WikiHelper; "
-    "WikiText reference manager)"
-)
+USER_AGENT: Final[str] = "WikiHelper/1.0 (https://github.com/MrIbrahem/WikiHelper; WikiText reference manager)"
 
 # Default timeout for API requests in seconds.
 DEFAULT_TIMEOUT: Final[int] = 10
 
 # Characters not allowed in Wikipedia article titles.
 # See: https://en.wikipedia.org/wiki/Wikipedia:Article_titles#Characters_not_allowed_in_titles
-INVALID_TITLE_CHARS: Final[List[str]] = ["#", "<", ">", "[", "]", "|", "{", "}"]
+INVALID_TITLE_CHARS: Final[list[str]] = ["#", "<", ">", "[", "]", "|", "{", "}"]
 
 
-def fetch_wikipedia_article(
-    title: str,
-    timeout: int = DEFAULT_TIMEOUT
-) -> Tuple[Optional[str], Optional[str]]:
+def fetch_wikipedia_article(title: str, timeout: int = DEFAULT_TIMEOUT) -> tuple[str | None, str | None]:
     """
     Fetch the wikitext content of an article from English Wikipedia.
 
@@ -103,27 +95,14 @@ def fetch_wikipedia_article(
     # Build API request parameters.
     # formatversion=2 provides cleaner response format with consistent data types.
     # See: https://www.mediawiki.org/wiki/API:JSON_version_2
-    params = {
-        "action": "parse",
-        "page": title,
-        "prop": "wikitext",
-        "format": "json",
-        "formatversion": "2"
-    }
+    params = {"action": "parse", "page": title, "prop": "wikitext", "format": "json", "formatversion": "2"}
 
     # Headers including User-Agent for Wikipedia API compliance.
-    headers = {
-        "User-Agent": USER_AGENT
-    }
+    headers = {"User-Agent": USER_AGENT}
 
     try:
         # Make the API request with proper headers and timeout.
-        response = requests.get(
-            WIKIPEDIA_API_URL,
-            params=params,
-            headers=headers,
-            timeout=timeout
-        )
+        response = requests.get(WIKIPEDIA_API_URL, params=params, headers=headers, timeout=timeout)
         response.raise_for_status()  # Raise HTTPError for 4xx/5xx responses
 
         data = response.json()
@@ -173,10 +152,7 @@ def fetch_wikipedia_article(
         return None, "An unexpected error occurred. Please try again."
 
 
-def validate_article_title(
-    title: str,
-    max_length: int = 255
-) -> Tuple[bool, Optional[str]]:
+def validate_article_title(title: str, max_length: int = 255) -> tuple[bool, str | None]:
     """
     Validate a Wikipedia article title before attempting to fetch it.
 

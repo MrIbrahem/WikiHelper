@@ -47,9 +47,11 @@ from flask import Flask
 
 app = Flask(__name__)
 
+
 @app.route("/")
 def hello():
     return {"message": "Hello, World!"}
+
 
 if __name__ == "__main__":
     app.run(debug=True)
@@ -74,6 +76,7 @@ This skill prevents **9** documented issues:
 @app.teardown_request
 def _teardown_request(_):
     g.pop("hello")  # KeyError on second call
+
 
 # RIGHT - idempotent teardown
 @app.teardown_request
@@ -102,13 +105,16 @@ gevent.monkey.patch_all()
 loop = asyncio.EventLoop(gevent.selectors.DefaultSelector())
 gevent.spawn(loop.run_forever)
 
+
 class GeventFlask(Flask):
     def async_to_sync(self, func):
         def run(*args, **kwargs):
             coro = func(*args, **kwargs)
             future = asyncio.run_coroutine_threadsafe(coro, loop)
             return future.result()
+
         return run
+
 
 app = GeventFlask(__name__)
 ```
@@ -126,13 +132,12 @@ app = GeventFlask(__name__)
 ```python
 # If using Flask >= 3.1.2, follow_redirects works correctly
 def test_login_redirect(client):
-    response = client.post('/login',
-        data={'email': 'test@example.com', 'password': 'pass'},
-        follow_redirects=True)
-    assert 'user_id' in session  # Works in 3.1.2+
+    response = client.post("/login", data={"email": "test@example.com", "password": "pass"}, follow_redirects=True)
+    assert "user_id" in session  # Works in 3.1.2+
+
 
 # For Flask < 3.1.2, make separate requests
-response = client.post('/login', data={...})
+response = client.post("/login", data={...})
 assert response.status_code == 302
 response = client.get(response.location)  # Explicit redirect follow
 ```
@@ -151,21 +156,25 @@ response = client.get(response.location)  # Explicit redirect follow
 from flask import current_app
 import threading
 
+
 # WRONG - current_app is a proxy, loses context in thread
 def background_task():
     app_name = current_app.name  # Fails!
 
-@app.route('/start')
+
+@app.route("/start")
 def start_task():
     thread = threading.Thread(target=background_task)
     thread.start()
+
 
 # RIGHT - unwrap proxy and push context
 def background_task(app):
     with app.app_context():
         app_name = app.name  # Works!
 
-@app.route('/start')
+
+@app.route("/start")
 def start_task():
     app = current_app._get_current_object()
     thread = threading.Thread(target=background_task, args=(app,))
@@ -208,12 +217,14 @@ login_manager.session_protection = "basic"  # Default, less strict
 # Option 1: Align cache duration with token lifetime
 WTF_CSRF_TIME_LIMIT = None  # Never expire (less secure)
 
+
 # Option 2: Exclude forms from cache
 @app.after_request
 def add_cache_headers(response):
-    if request.method == 'GET' and request.endpoint and 'form' in request.endpoint:
-        response.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate'
+    if request.method == "GET" and request.endpoint and "form" in request.endpoint:
+        response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
     return response
+
 
 # Option 3: Configure webserver to not cache POST targets
 # In Nginx: add "proxy_cache_bypass $cookie_session" for form routes
@@ -232,13 +243,14 @@ def add_cache_headers(response):
 from flask import Flask, request
 
 app = Flask(__name__)
-app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024  # 16MB default
+app.config["MAX_CONTENT_LENGTH"] = 16 * 1024 * 1024  # 16MB default
 
-@app.route('/upload', methods=['POST'])
+
+@app.route("/upload", methods=["POST"])
 def upload():
     # Override for this specific route
     request.max_content_length = 100 * 1024 * 1024  # 100MB for uploads
-    file = request.files['file']
+    file = request.files["file"]
     # ...
 ```
 
@@ -255,10 +267,7 @@ def upload():
 # config.py
 class Config:
     SECRET_KEY = "new-secret-key-2024"
-    SECRET_KEY_FALLBACKS = [
-        "old-secret-key-2023",
-        "older-secret-key-2022"
-    ]
+    SECRET_KEY_FALLBACKS = ["old-secret-key-2023", "older-secret-key-2022"]
 ```
 
 **Note**: Extensions need explicit support for this feature. Flask-Login and Flask-WTF may need updates to use fallback keys.
@@ -387,6 +396,7 @@ load_dotenv()
 
 class Config:
     """Base configuration."""
+
     SECRET_KEY = os.environ.get("SECRET_KEY", "dev-secret-key")
     SQLALCHEMY_DATABASE_URI = os.environ.get("DATABASE_URL", "sqlite:///app.db")
     SQLALCHEMY_TRACK_MODIFICATIONS = False
@@ -394,11 +404,13 @@ class Config:
 
 class DevelopmentConfig(Config):
     """Development configuration."""
+
     DEBUG = True
 
 
 class TestingConfig(Config):
     """Testing configuration."""
+
     TESTING = True
     SQLALCHEMY_DATABASE_URI = "sqlite:///:memory:"
     WTF_CSRF_ENABLED = False
@@ -406,6 +418,7 @@ class TestingConfig(Config):
 
 class ProductionConfig(Config):
     """Production configuration."""
+
     DEBUG = False
 ```
 
@@ -464,7 +477,7 @@ bp = Blueprint(
     "auth",
     __name__,
     template_folder="templates",  # Blueprint-specific templates
-    static_folder="static",       # Blueprint-specific static files
+    static_folder="static",  # Blueprint-specific static files
 )
 
 from app.auth import routes
@@ -484,6 +497,7 @@ from app.extensions import db, login_manager
 
 class User(UserMixin, db.Model):
     """User model for authentication."""
+
     __tablename__ = "users"
 
     id = db.Column(db.Integer, primary_key=True)
@@ -491,6 +505,7 @@ class User(UserMixin, db.Model):
     password_hash = db.Column(db.String(256), nullable=False)
     is_active = db.Column(db.Boolean, default=True)
     from datetime import datetime, timezone
+
     created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
 
     def set_password(self, password):
@@ -532,9 +547,9 @@ class LoginForm(FlaskForm):
 class RegistrationForm(FlaskForm):
     email = StringField("Email", validators=[DataRequired(), Email()])
     password = PasswordField("Password", validators=[DataRequired(), Length(min=8)])
-    confirm = PasswordField("Confirm Password", validators=[
-        DataRequired(), EqualTo("password", message="Passwords must match")
-    ])
+    confirm = PasswordField(
+        "Confirm Password", validators=[DataRequired(), EqualTo("password", message="Passwords must match")]
+    )
     submit = SubmitField("Register")
 
     def validate_email(self, field):
@@ -602,6 +617,7 @@ def logout():
 ```python
 from flask_login import login_required, current_user
 
+
 @bp.route("/dashboard")
 @login_required
 def dashboard():
@@ -636,10 +652,7 @@ from app.models import User
 @login_required
 def get_users():
     users = User.query.all()
-    return jsonify([
-        {"id": u.id, "email": u.email}
-        for u in users
-    ])
+    return jsonify([{"id": u.id, "email": u.email} for u in users])
 
 
 @bp.route("/users", methods=["POST"])
@@ -700,6 +713,7 @@ app.register_blueprint(api_bp, url_prefix="/api/v1")
 # app/__init__.py
 from app.models import User  # models.py imports db from here!
 
+
 # RIGHT - deferred import
 # app/__init__.py
 def create_app():
@@ -717,11 +731,13 @@ def create_app():
 ```python
 # WRONG
 from app import create_app
+
 app = create_app()
 users = User.query.all()  # No context!
 
 # RIGHT
 from app import create_app
+
 app = create_app()
 with app.app_context():
     users = User.query.all()  # Has context
@@ -795,11 +811,15 @@ def test_index(client):
 
 
 def test_register(client):
-    response = client.post("/auth/register", data={
-        "email": "test@example.com",
-        "password": "testpass123",
-        "confirm": "testpass123",
-    }, follow_redirects=True)
+    response = client.post(
+        "/auth/register",
+        data={
+            "email": "test@example.com",
+            "password": "testpass123",
+            "confirm": "testpass123",
+        },
+        follow_redirects=True,
+    )
     assert response.status_code == 200
 ```
 

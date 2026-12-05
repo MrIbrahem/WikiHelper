@@ -1,8 +1,7 @@
 # tests/test_refs_roundtrip.py
 # Tests for round-trip integrity
 
-from src.main_app.wikiops.refs import extract_refs_from_text
-from src.main_app.wikiops.refs import restore_refs_in_text
+from src.main_app.wikiops.refs import extract_refs_from_text, restore_refs_in_text
 
 
 class TestEdgeCases:
@@ -44,7 +43,6 @@ class TestEdgeCases:
 
 
 class TestRefsExtract:
-
     def test_extract_single_ref(self, simple_wikitext):
         """Test extraction of a single reference."""
         modified, refs = extract_refs_from_text(simple_wikitext)
@@ -70,7 +68,6 @@ class TestRefsExtract:
 
 
 class TestRefsRestore:
-
     def test_restore_single_ref(self):
         """Test restoration of a single reference."""
         text = "Hello [ref1] world"
@@ -92,7 +89,6 @@ class TestRefsRestore:
 
 
 class TestRefsRoundTrip:
-
     def test_roundtrip_preserves_original(self, mixed_refs_wikitext):
         """Test that extract + restore produces byte-for-byte identical text."""
         modified, refs = extract_refs_from_text(mixed_refs_wikitext)

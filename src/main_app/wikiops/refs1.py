@@ -33,10 +33,9 @@ Example:
 from __future__ import annotations
 
 import re
-from typing import Dict, Final, List, Optional, Set, Tuple
+from typing import Final
 
 import wikitextparser as wtp
-
 
 # Prefix of the default names given to refs that have no name.
 DEFAULT_NAME_PREFIX: Final[str] = "auto"
@@ -50,10 +49,10 @@ SHORT_REF_PATTERN: Final[re.Pattern[str]] = re.compile(
 )
 
 # Type alias: name -> original full ref text
-RefsMap = Dict[str, str]
+RefsMap = dict[str, str]
 
 
-def _get_ref_name(tag: "wtp.Tag") -> Optional[str]:
+def _get_ref_name(tag: wtp.Tag) -> str | None:
     """Return the stripped name attribute of a ref tag, or None if missing."""
     value = tag.attrs.get("name")
     if value is None:
@@ -67,7 +66,7 @@ def _is_self_closing(raw: str) -> bool:
     return raw.rstrip().endswith("/>")
 
 
-def extract_refs_from_text(text: str) -> Tuple[str, RefsMap]:
+def extract_refs_from_text(text: str) -> tuple[str, RefsMap]:
     """
     Replace every <ref>...</ref> in WikiText with a short self-closing tag.
 
@@ -99,7 +98,7 @@ def extract_refs_from_text(text: str) -> Tuple[str, RefsMap]:
     tags.sort(key=lambda t: t.span[0])
 
     # Names already present in the text: default names must avoid these.
-    used_names: Set[str] = set()
+    used_names: set[str] = set()
     for tag in tags:
         name = _get_ref_name(tag)
         if name:
@@ -118,9 +117,9 @@ def extract_refs_from_text(text: str) -> Tuple[str, RefsMap]:
                 return candidate
 
     refs_map: RefsMap = {}
-    replacements: List[Tuple[int, int, str]] = []
+    replacements: list[tuple[int, int, str]] = []
     # Names that already own a full ref (so a duplicate definition gets a new name).
-    defined: Set[str] = set()
+    defined: set[str] = set()
 
     for tag in tags:
         start, end = tag.span
@@ -164,13 +163,13 @@ def restore_refs_in_text(text: str, refs_map: RefsMap) -> str:
         The text with the original refs restored.
 
     Example:
-        >>> refs = {'auto1': '<ref>First</ref>'}
+        >>> refs = {"auto1": "<ref>First</ref>"}
         >>> restore_refs_in_text('A<ref name="auto1" />', refs)
         'A<ref>First</ref>'
         >>> restore_refs_in_text('<ref name="zzz" />', refs)
         '<ref name="zzz" />'
     """
-    restored: Set[str] = set()
+    restored: set[str] = set()
 
     def _repl(match: re.Match[str]) -> str:
         # Pick whichever capture group matched the name.

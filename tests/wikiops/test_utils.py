@@ -1,5 +1,4 @@
-
-from src.main_app.wikiops.utils import slugify_title, fix_space_before_section, fix_sections_space
+from src.main_app.wikiops.utils import fix_sections_space, fix_space_before_section, slugify_title
 
 
 class TestSlugifyTitle:
