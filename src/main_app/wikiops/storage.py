@@ -38,9 +38,28 @@ from .utils import fix_some_issues, slugify_title
 # Windows reserved filenames that cannot be used as directory names.
 # These would cause issues on Windows systems if allowed.
 RESERVED_NAMES: Final[set[str]] = {
-    "con", "prn", "aux", "nul",
-    "com1", "com2", "com3", "com4", "com5", "com6", "com7", "com8", "com9",
-    "lpt1", "lpt2", "lpt3", "lpt4", "lpt5", "lpt6", "lpt7", "lpt8", "lpt9"
+    "con",
+    "prn",
+    "aux",
+    "nul",
+    "com1",
+    "com2",
+    "com3",
+    "com4",
+    "com5",
+    "com6",
+    "com7",
+    "com8",
+    "com9",
+    "lpt1",
+    "lpt2",
+    "lpt3",
+    "lpt4",
+    "lpt5",
+    "lpt6",
+    "lpt7",
+    "lpt8",
+    "lpt9",
 }
 
 # Whitelist of files that can be accessed within a workspace.
@@ -50,7 +69,7 @@ ALLOWED_WORKSPACE_FILES: Final[set[str]] = {
     "refs.json",
     "editable.wiki",
     "restored.wiki",
-    "meta.json"
+    "meta.json",
 }
 
 # Type aliases for clarity
@@ -125,11 +144,7 @@ def safe_workspace_path(root: Path, slug: str) -> Optional[Path]:
 
 
 def atomic_write(
-    path: Path,
-    content: str,
-    encoding: str = "utf-8",
-    *,
-    apply_fixes: bool = True
+    path: Path, content: str, encoding: str = "utf-8", *, apply_fixes: bool = True
 ) -> None:
     """
     Write content to a file atomically using a temporary file.
@@ -300,15 +315,17 @@ def list_workspaces(root: Path) -> List[WorkspaceInfo]:
         try:
             meta = read_json(meta_path)
             # Build workspace info dict with fallbacks for missing fields
-            workspaces.append({
-                "slug": item.name,
-                "title": meta.get("title_original", item.name),
-                "created_at": meta.get("created_at", ""),
-                "updated_at": meta.get("updated_at", ""),
-                "refs_count": meta.get("refs_count", 0),
-                "status": meta.get("status", "processing"),
-                "path": item
-            })
+            workspaces.append(
+                {
+                    "slug": item.name,
+                    "title": meta.get("title_original", item.name),
+                    "created_at": meta.get("created_at", ""),
+                    "updated_at": meta.get("updated_at", ""),
+                    "refs_count": meta.get("refs_count", 0),
+                    "status": meta.get("status", "processing"),
+                    "path": item,
+                }
+            )
         except (json.JSONDecodeError, OSError):
             # Skip workspaces with corrupted metadata rather than failing entirely.
             # This allows the application to continue functioning even if
@@ -322,11 +339,7 @@ def list_workspaces(root: Path) -> List[WorkspaceInfo]:
     return workspaces
 
 
-def create_workspace(
-    root: Path,
-    title: str,
-    wikitext: str
-) -> Tuple[str, Path, bool]:
+def create_workspace(root: Path, title: str, wikitext: str) -> Tuple[str, Path, bool]:
     """
     Create a new workspace or return the existing one if it already exists.
 
@@ -420,7 +433,7 @@ def create_workspace(
             "created_at": now,
             "updated_at": now,
             "status": "processing",
-            "refs_count": len(refs_map)
+            "refs_count": len(refs_map),
         }
         meta_path = workspace_path / "meta.json"
         write_json(meta_path, meta)
@@ -429,9 +442,7 @@ def create_workspace(
 
 
 def update_workspace(
-    workspace_path: Path,
-    editable_content: str,
-    status: Optional[str] = None
+    workspace_path: Path, editable_content: str, status: Optional[str] = None
 ) -> str:
     """
     Update a workspace's editable content and regenerate the restored WikiText.
@@ -485,7 +496,9 @@ def update_workspace(
     meta_path = workspace_path / "meta.json"
     if meta_path.exists():
         meta = read_json(meta_path)
-        meta["updated_at"] = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+        meta["updated_at"] = (
+            datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+        )
         if status:
             meta["status"] = status
         write_json(meta_path, meta)

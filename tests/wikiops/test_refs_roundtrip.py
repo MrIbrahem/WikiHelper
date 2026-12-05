@@ -1,8 +1,8 @@
 # tests/test_refs_roundtrip.py
 # Tests for round-trip integrity
 
-from src.wikiops.refs import extract_refs_from_text
-from src.wikiops.refs import restore_refs_in_text
+from src.main_app.wikiops.refs import extract_refs_from_text
+from src.main_app.wikiops.refs import restore_refs_in_text
 
 
 class TestEdgeCases:

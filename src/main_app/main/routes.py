@@ -21,9 +21,8 @@ from flask import (
 from werkzeug.wrappers import Response as WerkzeugResponse
 
 from main_app.main import bp
-from config import Config
-from wikiops.storage import list_workspaces
-from wikiops.utils import slugify_title
+from src.main_app.wikiops.storage import list_workspaces
+from src.main_app.wikiops.utils import slugify_title
 
 # Type alias for route return values
 RouteResponse = str | Response | WerkzeugResponse
@@ -54,9 +53,28 @@ def _validate_username(username: str) -> bool:
     if ".." in username or "/" in username or "\\" in username:
         return False
     reserved = {
-        "con", "prn", "aux", "nul",
-        "com1", "com2", "com3", "com4", "com5", "com6", "com7", "com8", "com9",
-        "lpt1", "lpt2", "lpt3", "lpt4", "lpt5", "lpt6", "lpt7", "lpt8", "lpt9"
+        "con",
+        "prn",
+        "aux",
+        "nul",
+        "com1",
+        "com2",
+        "com3",
+        "com4",
+        "com5",
+        "com6",
+        "com7",
+        "com8",
+        "com9",
+        "lpt1",
+        "lpt2",
+        "lpt3",
+        "lpt4",
+        "lpt5",
+        "lpt6",
+        "lpt7",
+        "lpt8",
+        "lpt9",
     }
     if username.lower() in reserved:
         return False
@@ -145,11 +163,8 @@ def health() -> dict:
         JSON with status and version information.
     """
     from flask import jsonify
-    return jsonify({
-        "status": "healthy",
-        "service": "wikihelper",
-        "version": "1.0.0"
-    })
+
+    return jsonify({"status": "healthy", "service": "wikihelper", "version": "1.0.0"})
 
 
 @bp.route("/")
@@ -168,5 +183,5 @@ def index() -> str:
     return render_template(
         "index.html",
         active_workspaces=active_workspaces,
-        done_workspaces=done_workspaces
+        done_workspaces=done_workspaces,
     )

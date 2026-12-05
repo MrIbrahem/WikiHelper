@@ -24,16 +24,15 @@ from werkzeug.wrappers import Response as WerkzeugResponse
 
 from main_app.workspaces import bp
 from extensions import limiter
-from wikiops.storage import (
+from ..wikiops.storage import (
     create_workspace,
     get_workspace_file,
-    list_workspaces,
     read_json,
     read_text,
     safe_workspace_path,
     update_workspace,
 )
-from wikiops.wikipedia import fetch_wikipedia_article, validate_article_title
+from ..wikiops.wikipedia import fetch_wikipedia_article, validate_article_title
 
 # Type alias for route return values
 RouteResponse = str | Response | WerkzeugResponse
@@ -46,9 +45,28 @@ def _validate_username(username: str) -> bool:
     if ".." in username or "/" in username or "\\" in username:
         return False
     reserved = {
-        "con", "prn", "aux", "nul",
-        "com1", "com2", "com3", "com4", "com5", "com6", "com7", "com8", "com9",
-        "lpt1", "lpt2", "lpt3", "lpt4", "lpt5", "lpt6", "lpt7", "lpt8", "lpt9"
+        "con",
+        "prn",
+        "aux",
+        "nul",
+        "com1",
+        "com2",
+        "com3",
+        "com4",
+        "com5",
+        "com6",
+        "com7",
+        "com8",
+        "com9",
+        "lpt1",
+        "lpt2",
+        "lpt3",
+        "lpt4",
+        "lpt5",
+        "lpt6",
+        "lpt7",
+        "lpt8",
+        "lpt9",
     }
     if username.lower() in reserved:
         return False
@@ -204,11 +222,7 @@ def edit_workspace(slug: str) -> str:
     restored_content = read_text(restored_path) if restored_path.exists() else ""
 
     return render_template(
-        "edit.html",
-        slug=slug,
-        editable_content=editable_content,
-        restored_content=restored_content,
-        meta=meta
+        "edit.html", slug=slug, editable_content=editable_content, restored_content=restored_content, meta=meta
     )
 
 
@@ -251,20 +265,11 @@ def browse_workspace(slug: str) -> str:
         file_path = workspace_path / filename
         if file_path.exists():
             stat = file_path.stat()
-            files.append({
-                "name": filename,
-                "size": stat.st_size,
-                "modified": stat.st_mtime
-            })
+            files.append({"name": filename, "size": stat.st_size, "modified": stat.st_mtime})
 
     meta_content = get_workspace_file(workspace_path, "meta.json")
 
-    return render_template(
-        "browse.html",
-        slug=slug,
-        files=files,
-        meta=meta_content
-    )
+    return render_template("browse.html", slug=slug, files=files, meta=meta_content)
 
 
 @bp.route("/<slug>/file/<name>")
@@ -282,12 +287,7 @@ def view_file(slug: str, name: str) -> str:
     if content is None:
         abort(404)
 
-    return render_template(
-        "view_file.html",
-        slug=slug,
-        filename=name,
-        content=content
-    )
+    return render_template("view_file.html", slug=slug, filename=name, content=content)
 
 
 @bp.route("/<slug>/download/<name>")
@@ -317,5 +317,5 @@ def download_file(slug: str, name: str) -> Response:
     return Response(
         content,
         mimetype=content_type,
-        headers={"Content-Disposition": f"attachment; filename*=UTF-8''{safe_filename}"}
+        headers={"Content-Disposition": f"attachment; filename*=UTF-8''{safe_filename}"},
     )

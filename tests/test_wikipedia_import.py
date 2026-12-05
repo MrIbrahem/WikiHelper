@@ -2,7 +2,7 @@
 # Tests for Wikipedia article import functionality
 
 from unittest.mock import patch, Mock
-from src.wikiops.wikipedia import fetch_wikipedia_article, validate_article_title
+from src.main_app.wikiops.wikipedia import fetch_wikipedia_article, validate_article_title
 
 
 class TestValidateArticleTitle:
