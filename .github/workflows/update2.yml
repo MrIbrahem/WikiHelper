@@ -38,12 +38,11 @@ jobs:
           script: |
             become lyan bash -lc "
               rm -rf ~/WikiHelper &&
-              cp -r /mnt/nfs/labstore-secondary-tools-home/${{ secrets.USERNAME }}/wikihelper_temp ~/WikiHelper &&
+              cp -r /home/${{ secrets.USERNAME }}/wikihelper_temp ~/WikiHelper &&
               chmod -R 770 ~/WikiHelper &&
               cp -rf ~/WikiHelper/web_sh/*.sh ~/web_sh -v &&
               cp -rf ~/WikiHelper/src/* ~/www/python/src/ -v &&
               rm -rf ~/WikiHelper &&
-              echo \"Updated on: $(date '+%Y-%m-%d %H:%M:%S')\" > ~/update_from_github &&
               toolforge-jobs run pipup --image python3.11 --command "~/web_sh/pip.sh" --wait &&
               toolforge-webservice python3.11 stop &&
               toolforge-webservice python3.11 start &&
