@@ -167,7 +167,7 @@ def import_wikipedia() -> RouteResponse:
         # Validate article title format
         is_valid, error_msg = validate_article_title(article_title)
         if not is_valid:
-            flash(error_msg, "error")
+            flash(error_msg or "error", "error")
             return render_template("import_wikipedia.html", article_title=article_title)
 
         # Fetch article content

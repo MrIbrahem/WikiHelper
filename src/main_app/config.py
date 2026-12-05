@@ -24,7 +24,6 @@ from __future__ import annotations
 import os
 import warnings
 from pathlib import Path
-from typing import Final
 
 from dotenv import load_dotenv
 
@@ -78,7 +77,7 @@ class Config:
             "FLASK_SECRET_KEY not set. Using default key which is insecure for production!", UserWarning, stacklevel=2
         )
         _secret_key = "change-me-in-production"
-    SECRET_KEY: Final[str] = _secret_key
+    SECRET_KEY: str = _secret_key
 
     # Root directory for workspace storage.
     # Falls back to $HOME/data if WIKI_WORK_ROOT is not set.
@@ -86,7 +85,7 @@ class Config:
     _home = os.environ.get("HOME", ".")
     _alternative_path = f"{_home}/data"
     _work_root_raw = os.environ.get("WIKI_WORK_ROOT") or _alternative_path
-    WIKI_WORK_ROOT: Final[Path] = Path(_work_root_raw).resolve()
+    WIKI_WORK_ROOT: Path = Path(_work_root_raw).resolve()
 
     # Maximum content length for uploads and requests.
     # Default is 500MB to accommodate large Wikipedia articles.
@@ -101,64 +100,58 @@ class Config:
             stacklevel=2,
         )
         _max_content_int = 524_288_000
-    MAX_CONTENT_LENGTH: Final[int] = _max_content_int
+    MAX_CONTENT_LENGTH: int = _max_content_int
 
     # Maximum length for workspace titles.
     # This prevents database/storage issues with extremely long titles.
-    MAX_TITLE_LENGTH: Final[int] = 120
+    MAX_TITLE_LENGTH: int = 120
 
     # Debug mode setting.
     # Enable with FLASK_DEBUG=1 in environment.
     # WARNING: Never enable in production - exposes sensitive information.
     _debug = os.environ.get("FLASK_DEBUG", "0")
-    DEBUG: Final[bool] = _debug == "1"
+    DEBUG: bool = _debug == "1"
 
     # CSRF protection for Flask-WTF forms.
     # This should always be enabled unless you have a specific reason to disable it.
-    WTF_CSRF_ENABLED: Final[bool] = True
+    WTF_CSRF_ENABLED: bool = True
 
     # Session security settings.
     # SESSION_COOKIE_HTTPONLY: Prevents JavaScript access to session cookie.
     # SESSION_COOKIE_SECURE: Requires HTTPS (set to False for local development).
     # SESSION_COOKIE_SAMESITE: CSRF protection for cross-site requests.
     # PERMANENT_SESSION_LIFETIME: How long session cookies last.
-    SESSION_COOKIE_HTTPONLY: Final[bool] = True
-    SESSION_COOKIE_SECURE: Final[bool] = False  # Set to True in production with HTTPS
-    SESSION_COOKIE_SAMESITE: Final[str] = "Lax"
-    PERMANENT_SESSION_LIFETIME: Final[int] = 30 * 24 * 60 * 60  # 30 days in seconds
+    SESSION_COOKIE_HTTPONLY: bool = True
+    SESSION_COOKIE_SECURE: bool = False  # Set to True in production with HTTPS
+    SESSION_COOKIE_SAMESITE: str = "Lax"
+    PERMANENT_SESSION_LIFETIME: int = 30 * 24 * 60 * 60  # 30 days in seconds
 
 
 class DevelopmentConfig(Config):
     """Development configuration with debug enabled."""
 
-    DEBUG: Final[bool] = True
-    SESSION_COOKIE_SECURE: Final[bool] = False  # Allow HTTP for local dev
+    DEBUG: bool = True
+    SESSION_COOKIE_SECURE: bool = False  # Allow HTTP for local dev
 
 
 class TestingConfig(Config):
     """Testing configuration with CSRF disabled for form testing."""
 
-    TESTING: Final[bool] = True
-    DEBUG: Final[bool] = True
-    WTF_CSRF_ENABLED: Final[bool] = False
-    SESSION_COOKIE_SECURE: Final[bool] = False
+    TESTING: bool = True
+    DEBUG: bool = True
+    WTF_CSRF_ENABLED: bool = False
+    SESSION_COOKIE_SECURE: bool = False
     # Use a temporary directory for tests
     _test_root = os.environ.get("WIKI_WORK_ROOT", "./test_data")
-    WIKI_WORK_ROOT: Final[Path] = Path(_test_root).resolve()
+    WIKI_WORK_ROOT: Path = Path(_test_root).resolve()
 
 
 class ProductionConfig(Config):
     """Production configuration with security enforced."""
 
-    DEBUG: Final[bool] = False
-    SESSION_COOKIE_SECURE: Final[bool] = True  # Requires HTTPS
+    DEBUG: bool = False
+    SESSION_COOKIE_SECURE: bool = True  # Requires HTTPS
 
     # In production, SECRET_KEY must be set - use a placeholder that will fail
     # at runtime (not import time) if not overridden
-    SECRET_KEY: Final[str] = os.environ.get("FLASK_SECRET_KEY", "production-secret-key-not-set")
-
-
-# Log configuration at startup for debugging purposes.
-# This helps diagnose configuration issues without exposing sensitive values.
-if Config.DEBUG:
-    warnings.warn(f"Flask DEBUG mode enabled. WIKI_WORK_ROOT={Config.WIKI_WORK_ROOT}", UserWarning, stacklevel=2)
+    SECRET_KEY: str = os.environ.get("FLASK_SECRET_KEY", "production-secret-key-not-set")

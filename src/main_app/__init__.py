@@ -24,16 +24,16 @@ from __future__ import annotations
 
 import logging
 import os
-import sys
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
-from typing import Optional
 
 from flask import Flask, Response
 from werkzeug.exceptions import RequestEntityTooLarge
 
-from config import Config, DevelopmentConfig, ProductionConfig, TestingConfig
+from config import Config, DevelopmentConfig
 from extensions import csrf, limiter
+
+logger = logging.getLogger(__name__)
 
 
 def create_app(config_class: type | None = None) -> Flask:
@@ -99,6 +99,15 @@ def create_app(config_class: type | None = None) -> Flask:
     if not app.debug and not app.testing:
         _configure_logging(app)
 
+    # Log configuration at startup for debugging purposes.
+    # This helps diagnose configuration issues without exposing sensitive values.
+    if Config.DEBUG:
+        logger.warning(
+            f"Flask DEBUG mode enabled. WIKI_WORK_ROOT={Config.WIKI_WORK_ROOT}",
+            UserWarning,
+            stacklevel=2,
+        )
+
     return app
 
 
@@ -109,7 +118,7 @@ def _handle_large_request(e: RequestEntityTooLarge) -> tuple[Response, int]:
     return jsonify({"error": "Request too large", "message": "Uploaded data exceeds the allowed size limit"}), 413
 
 
-def _check_user() -> Response | None:
+def _check_user():
     """
     Redirect to set_user if username session is missing.
 
