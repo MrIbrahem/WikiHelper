@@ -150,6 +150,7 @@ def restore_refs_in_text(text: str, refs_map: RefsMap) -> str:
         >>> restore_refs_in_text('[ref99]', {'ref1': '<ref>X</ref>'})
         '[ref99]'
     """
+
     def _repl(match: re.Match[str]) -> str:
         """Replacement function called for each regex match."""
         key = match.group(1)  # Extract the refN key from the match

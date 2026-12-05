@@ -8,6 +8,7 @@ the application factory pattern.
 from __future__ import annotations
 
 import sys
+import os
 import tempfile
 from pathlib import Path
 
@@ -15,6 +16,8 @@ import pytest
 
 # Add src to path for imports
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+# set FLASK_SECRET_KEY
+os.environ["FLASK_SECRET_KEY"] = "test_secret_key"
 
 from src.main_app import create_app
 from src.config import TestingConfig
@@ -33,9 +36,7 @@ def app():
     # Create a temporary directory for workspace storage
     with tempfile.TemporaryDirectory() as tmp_dir:
         test_config = type(
-            "TestConfig",
-            (TestingConfig,),
-            {"WIKI_WORK_ROOT": Path(tmp_dir)}
+            "TestConfig", (TestingConfig,), {"WIKI_WORK_ROOT": Path(tmp_dir)}
         )
         app = create_app(test_config)
 
@@ -70,39 +71,22 @@ def auth_client(client):
 # Data fixtures for wikiops testing
 @pytest.fixture
 def simple_wikitext():
-    return (
-        "Text before."
-        "<ref>Reference one</ref>"
-        "Text after."
-    )
+    return "Text before." "<ref>Reference one</ref>" "Text after."
 
 
 @pytest.fixture
 def multiline_ref_wikitext():
-    return (
-        "Intro.\n"
-        "<ref>\n"
-        "Line one\n"
-        "Line two\n"
-        "</ref>\n"
-        "End."
-    )
+    return "Intro.\n" "<ref>\n" "Line one\n" "Line two\n" "</ref>\n" "End."
 
 
 @pytest.fixture
 def self_closing_ref_wikitext():
-    return (
-        'Text <ref name="nyt-1910-03-31" /> end.'
-    )
+    return 'Text <ref name="nyt-1910-03-31" /> end.'
 
 
 @pytest.fixture
 def mixed_refs_wikitext():
-    return (
-        "A<ref>First</ref>"
-        "B<ref name=\"x\" />"
-        "C<ref>Third</ref>"
-    )
+    return "A<ref>First</ref>" 'B<ref name="x" />' "C<ref>Third</ref>"
 
 
 @pytest.fixture
@@ -128,14 +112,14 @@ def complex_wikitext_with_refs():
     return (
         "The Queensboro Bridge<ref>Bridge reference</ref> carries New York State "
         "Route 25 (NY 25), which terminates at the bridge's western end in Manhattan. "
-        "The bridge has two levels<ref name=\"levels\">Level details here</ref>: an "
+        'The bridge has two levels<ref name="levels">Level details here</ref>: an '
         "upper level with a pair of two-lane roadways, and a lower level with four "
         "vehicular lanes flanked by a  walkway and a bike lane. The western leg of "
         "the Queensboro Bridge is paralleled on its northern side by the Roosevelt "
-        "Island Tramway<ref name=\"tramway\" />. The bridge is one of four vehicular "
+        'Island Tramway<ref name="tramway" />. The bridge is one of four vehicular '
         "bridges directly connecting Manhattan Island and [[لونغ آيلند]], along with "
         "the [[جسر ويليامزبرغ|Williamsburg]]، [[جسر مانهاتن|Manhattan]], and "
         "[[جسر بروكلين|Brooklyn]] bridges to the south<ref>Southern bridges info</ref>. "
         "It lies along the courses of the [[ماراثون مدينة نيويورك]] and the Five Boro "
-        "Bike Tour<ref name=\"tour\">Tour reference</ref>."
+        'Bike Tour<ref name="tour">Tour reference</ref>.'
     )
