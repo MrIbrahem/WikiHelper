@@ -16,7 +16,7 @@
 
 <form action="{{ url_for('workspaces.save_workspace', slug=slug) }}" method="POST">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    
+
     <!-- Editor Toolbar Card -->
     <div class="card shadow-sm mb-4">
         <div class="card-body py-3">
@@ -44,7 +44,7 @@
                 </div>
                 <div class="col-12 col-md-auto ms-md-auto">
                     <div class="d-flex flex-wrap gap-2">
-                        <button type="submit" class="btn btn-primary">
+                        <button type="submit" class="btn btn-outline-primary">
                             <i class="bi bi-save me-1"></i>Save &amp; Restore References
                         </button>
                         <a href="{{ url_for('workspaces.browse_workspace', slug=slug) }}" class="btn btn-outline-secondary">
@@ -108,7 +108,7 @@
             textarea.classList.add('ltr-mode');
         }
     }
-    
+
     function copyPreviewContent() {
         const content = document.getElementById('preview-content').innerText;
         navigator.clipboard.writeText(content).then(function() {

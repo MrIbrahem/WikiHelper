@@ -19,7 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 # set FLASK_SECRET_KEY
 os.environ["FLASK_SECRET_KEY"] = "test_secret_key"
 
-from src.config import TestingConfig
+from src.main_app.config import TestingConfig
 from src.main_app import create_app
 
 

@@ -22,8 +22,8 @@ from flask import (
 )
 from werkzeug.wrappers import Response as WerkzeugResponse
 
-from extensions import limiter
-from main_app.workspaces import bp
+from ..extensions import limiter
+from ..workspaces import bp
 
 from ..wikiops.storage import (
     create_workspace,

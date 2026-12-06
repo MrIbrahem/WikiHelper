@@ -18,20 +18,23 @@
 
                 <form method="POST" action="{{ url_for('main.set_user') }}">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                    
+
                     <div class="mb-4">
                         <label for="username" class="form-label fw-medium">
                             <i class="bi bi-person me-1"></i>Username
                         </label>
-                        <input type="text" class="form-control form-control-lg" id="username" name="username" required minlength="3" maxlength="30" pattern="[a-zA-Z0-9_-]+" title="Only letters, numbers, underscores, and hyphens allowed" placeholder="e.g. user123" autofocus>
+                        <input type="text" class="form-control form-control-lg" id="username" name="username" required
+                            minlength="3" maxlength="30" pattern="[a-zA-Z0-9_-]+"
+                            title="Only letters, numbers, underscores, and hyphens allowed" placeholder="e.g. user123"
+                            autofocus>
                         <div class="form-text">
                             <i class="bi bi-info-circle me-1"></i>
                             Only letters, numbers, underscores, and hyphens are allowed.
                         </div>
                     </div>
-                    
+
                     <div class="d-grid">
-                        <button type="submit" class="btn btn-primary btn-lg">
+                        <button type="submit" class="btn btn-outline-primary btn-lg">
                             <i class="bi bi-box-arrow-in-right me-2"></i>Start Working
                         </button>
                     </div>

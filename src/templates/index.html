@@ -8,7 +8,7 @@
         <i class="bi bi-folder2-open me-2 text-primary"></i>Workspaces
     </h1>
     <div class="d-flex gap-2 flex-wrap">
-        <a href="{{ url_for('workspaces.new_workspace') }}" class="btn btn-primary">
+        <a href="{{ url_for('workspaces.new_workspace') }}" class="btn btn-outline-primary">
             <i class="bi bi-plus-circle me-1"></i>New Workspace
         </a>
         <a href="{{ url_for('workspaces.import_wikipedia') }}" class="btn btn-outline-primary">
@@ -52,7 +52,7 @@
                         </td>
                         <td class="text-center">
                             <div class="btn-group btn-group-sm" role="group" aria-label="Workspace actions">
-                                <a href="{{ url_for('workspaces.edit_workspace', slug=ws.slug) }}" class="btn btn-primary" title="Edit">
+                                <a href="{{ url_for('workspaces.edit_workspace', slug=ws.slug) }}" class="btn btn-outline-primary" title="Edit">
                                     <i class="bi bi-pencil"></i><span class="d-none d-md-inline ms-1">Edit</span>
                                 </a>
                                 <a href="{{ url_for('workspaces.browse_workspace', slug=ws.slug) }}" class="btn btn-outline-secondary" title="Browse">
@@ -112,7 +112,7 @@
                         </td>
                         <td class="text-center">
                             <div class="btn-group btn-group-sm" role="group" aria-label="Workspace actions">
-                                <a href="{{ url_for('workspaces.edit_workspace', slug=ws.slug) }}" class="btn btn-primary" title="Edit">
+                                <a href="{{ url_for('workspaces.edit_workspace', slug=ws.slug) }}" class="btn btn-outline-primary" title="Edit">
                                     <i class="bi bi-pencil"></i><span class="d-none d-md-inline ms-1">Edit</span>
                                 </a>
                                 <a href="{{ url_for('workspaces.browse_workspace', slug=ws.slug) }}" class="btn btn-outline-secondary" title="Browse">
@@ -151,7 +151,7 @@ $(document).ready(function() {
             }
         });
     }
-    
+
     // Initialize DataTables for completed workspaces
     var doneTable = $('#doneWorkspacesTable');
     if (doneTable.length && doneTable.find('tbody tr').length > 0) {

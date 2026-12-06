@@ -30,8 +30,8 @@ from pathlib import Path
 from flask import Flask, Response
 from werkzeug.exceptions import RequestEntityTooLarge
 
-from config import Config, DevelopmentConfig
-from extensions import csrf, limiter
+from .config import Config, DevelopmentConfig
+from .extensions import csrf, limiter
 
 logger = logging.getLogger(__name__)
 
